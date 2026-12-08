@@ -3,12 +3,16 @@ package uk.ac.ox.it.calendarimporter.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -37,6 +41,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
 
+import static org.hamcrest.Matchers.aMapWithSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -46,6 +51,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(ApiController.class)
 @TestPropertySource(locations = "classpath:test.properties")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ExtendWith(OutputCaptureExtension.class)
 @Import({WebSecurityConfig.class, ApiWebSecurityConfig.class})
 class ApiControllerTest {
 
@@ -129,6 +135,21 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.content[0].calendarImport.user.id").value(789));
 
         verify(importService).getJobs("test.instructure.com", "course_1", Pageable.ofSize(20));
+    }
+
+    @Test
+    @WithMockClaims(claims = "{'aud': '5678', 'https://www.instructure.com/placement': 'course_home_sub_navigation', 'https://purl.imsglobal.org/spec/lti/claim/custom': {'canvas_course_id': '1', 'canvas_user_id': '1'} }")
+    public void testGetImportsPagingJson(CapturedOutput output) throws Exception {
+        Page<ContextJob> contextJobs = new PageImpl<>(List.of(contextJob), PageRequest.of(0, 1), 3);
+        when(importService.getJobs(any(), any(), any())).thenReturn(contextJobs);
+
+        mockMvc.perform(get("/api/imports").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", aMapWithSize(4)))
+                .andExpect(jsonPath("$.content[0].id").value(123))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.last").value(false));
     }
 
     @Test

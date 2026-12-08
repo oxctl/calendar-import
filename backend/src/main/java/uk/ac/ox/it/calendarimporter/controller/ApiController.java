@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import uk.ac.ox.it.calendarimporter.JsonPage;
+import uk.ac.ox.it.calendarimporter.ImportPage;
 import uk.ac.ox.it.calendarimporter.Views;
 import uk.ac.ox.it.calendarimporter.persistence.model.ContextJob;
 import uk.ac.ox.it.calendarimporter.persistence.model.Tenant;
@@ -28,9 +28,6 @@ import uk.ac.ox.it.calendarimporter.service.UserService;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URL;
-import java.nio.file.Path;
-import java.util.Map;
 import java.util.Optional;
 import java.util.TimeZone;
 
@@ -55,7 +52,7 @@ public class ApiController {
 
     @JsonView(Views.Public.class)
     @GetMapping("/imports")
-    public JsonPage<ContextJob> getImports(
+    public ImportPage getImports(
             Pageable pageable,
             Tenant tenant,
             @AuthenticationPrincipal(expression = "claims['https://purl.imsglobal.org/spec/lti/claim/custom']['canvas_user_id']?.toString")
@@ -68,7 +65,7 @@ public class ApiController {
     ) {
         final PlacementType type = PlacementType.valueOf(ltiPlacement.toUpperCase());
         Placement placement = toPlacement(type, courseId, userId, accountId);
-        return new JsonPage<>(importService.getJobs(tenant.getName(), placement.toContext(), pageable), pageable);
+        return ImportPage.of(importService.getJobs(tenant.getName(), placement.toContext(), pageable));
     }
 
     @JsonView(Views.Public.class)
