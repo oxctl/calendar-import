@@ -3,11 +3,8 @@ package uk.ac.ox.it.calendarimporter.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
@@ -51,7 +48,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(ApiController.class)
 @TestPropertySource(locations = "classpath:test.properties")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ExtendWith(OutputCaptureExtension.class)
 @Import({WebSecurityConfig.class, ApiWebSecurityConfig.class})
 class ApiControllerTest {
 
@@ -139,7 +135,7 @@ class ApiControllerTest {
 
     @Test
     @WithMockClaims(claims = "{'aud': '5678', 'https://www.instructure.com/placement': 'course_home_sub_navigation', 'https://purl.imsglobal.org/spec/lti/claim/custom': {'canvas_course_id': '1', 'canvas_user_id': '1'} }")
-    public void testGetImportsPagingJson(CapturedOutput output) throws Exception {
+    public void testGetImportsPagingJson() throws Exception {
         Page<ContextJob> contextJobs = new PageImpl<>(List.of(contextJob), PageRequest.of(0, 1), 3);
         when(importService.getJobs(any(), any(), any())).thenReturn(contextJobs);
 
