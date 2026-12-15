@@ -41,6 +41,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker,ssl
     volumes:
       - ./config:/home/nonroot/config
+    working_dir: /home/nonroot
     ports:
       - 18443:8443
     depends_on:
