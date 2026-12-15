@@ -40,7 +40,7 @@ services:
       # This is so that we use the prebuilt image
       SPRING_PROFILES_ACTIVE: docker,ssl
     volumes:
-      - ./config:/config
+      - ./config:/home/nonroot/config
     ports:
       - 18443:8443
     depends_on:
