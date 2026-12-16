@@ -41,7 +41,7 @@
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-dependencies</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.0</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -311,7 +311,7 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.0</version>
         <executions>
           <execution>
             <id>repackage</id>
@@ -378,7 +378,7 @@
           </to>
           <from>
             <!-- Use a small distroless Debian 13 Java 21 base image with support for arm64 and amd64 -->
-            <image>gcr.io/distroless/java21-debian13</image>
+            <image>gcr.io/distroless/java21-debian13:nonroot</image>
             <platforms>
               <platform>
                 <architecture>arm64</architecture>
@@ -392,12 +392,10 @@
           </from>
           <container>
             <!-- As we're in docker we really don't want to be running as root -->
-              <user>nonroot:nonroot</user>
+            <user>nonroot:nonroot</user>
             <jvmFlags>
               <!-- The ZGC collector allows memory to be released back to the OS by default. -->
               <jvmFlag>-XX:+UseZGC</jvmFlag>
-              <!-- Disable the base 64 optimisations because of Java4Shell -->
-              <jvmFlag>-XX:-UseBASE64Intrinsics</jvmFlag>
             </jvmFlags>
             <labels>
               <!-- This is just metadata about the repository that contains the source -->
