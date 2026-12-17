@@ -27,7 +27,6 @@
     "@instructure/ui": "^10.30.0",
     "@oxctl/ui-lti": "^10.6.0",
     "@sentry/react": "^8.37.1",
-    "@web3-storage/parse-link-header": "^3.1.0",
     "env": "0.0.2",
     "jwt-decode": "^3.1.2",
     "promise.prototype.finally": "^3.1.1",
