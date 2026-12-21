@@ -29,7 +29,6 @@
     "@sentry/react": "^8.37.1",
     "env": "0.0.2",
     "jwt-decode": "^3.1.2",
-    "parse-link-header": "^2.0.0",
     "promise.prototype.finally": "^3.1.1",
     "prop-types": "^15.7.2",
     "react": "^18.3.1",
